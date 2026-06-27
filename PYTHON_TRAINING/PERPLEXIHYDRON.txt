@@ -1,0 +1,14 @@
+perplexihydron-site/
+├── public/                 <-- Store fonts, textures, or standard images here
+├── src/
+│   ├── app/
+│   │   ├── layout.jsx      <-- Global wrapper (Lenis smooth scroll goes here)
+│   │   ├── page.jsx        <-- The main assembly of Canvas + DOM
+│   │   └── globals.css     <-- Reset CSS (remove margins/padding)
+│   ├── components/
+│   │   ├── canvas/         <-- STRICTLY 3D / WebGL CODE ONLY
+│   │   │   ├── Scene.jsx   <-- Sets up the Canvas, Lighting, Post-Processing
+│   │   │   └── Perplexihydron.jsx <-- The procedural math shape
+│   │   └── dom/            <-- STRICTLY HTML / CSS / REACT PORTFOLIO CODE
+│   │       ├── HeroUI.jsx  <-- Title text over the shape
+│   │       └── Portfolio.jsx

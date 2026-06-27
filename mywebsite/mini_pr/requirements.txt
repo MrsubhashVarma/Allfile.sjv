@@ -1,0 +1,3 @@
+numpy
+matplotlib
+# Note: tkinter is included with the standard library on most systems and isn't installed via pip.

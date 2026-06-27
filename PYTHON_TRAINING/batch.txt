@@ -1,0 +1,14 @@
+nearzhagiyar thozhargal
+name : SJV
+Course: Full stack development
+name: Priya 
+age: 20 
+place: France 
+name: Priya 
+age: 20 
+place: France 
+name: Priya 
+age: 20 
+place: France 
+name: Varma 
+Course: MERN

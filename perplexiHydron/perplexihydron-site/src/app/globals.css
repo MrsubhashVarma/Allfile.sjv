@@ -1,0 +1,31 @@
+@font-face {
+  font-family: 'Mouzambik';
+  /* FIX: Pointing exactly to the .otf file you uploaded */
+  src: url('/Mouzambik.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  background-color: #020205; /* Deep void color */
+  color: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Hide the scrollbar for a cleaner cinematic look */
+::-webkit-scrollbar {
+  display: none;
+}

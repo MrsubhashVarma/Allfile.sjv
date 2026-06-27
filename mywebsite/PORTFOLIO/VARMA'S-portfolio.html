@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VARMA'S · PORTFOLIO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Noto+Serif+JP:wght@200;400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #0a0a12;
+      --paper:      #0e0e1a;
+      --panel:      #13131f;
+      --border:     #1e1e30;
+      --sakura:     #980d0d;
+      --sakura-dim: #f60000;
+      --gold:       #f0c060;
+      --gold-dim:   #8a6a28;
+      --cyan:       #5ce8e8;
+      --cyan-dim:   #1a6060;
+      --text:       #e8e4d8;
+      --text-muted: #7a7890;
+      --text-dim:   #4a4860;
+      --glow-pink:  0 0 20px rgba(232,99,140,0.5), 0 0 60px rgba(232,99,140,0.2);
+      --glow-cyan:  0 0 20px rgba(92,232,232,0.5), 0 0 60px rgba(92,232,232,0.15);
+      --glow-gold:  0 0 20px rgba(240,192,96,0.5), 0 0 60px rgba(240,192,96,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--text);
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ────────────────────────────────────────── */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--sakura);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, background 0.2s;
+      box-shadow: var(--glow-pink);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(232,99,140,0.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.15s ease, width 0.2s, height 0.2s, border-color 0.2s;
+    }
+    body:has(a:hover) .cursor { background: var(--gold); box-shadow: var(--glow-gold); }
+    body:has(a:hover) .cursor-ring { border-color: rgba(240,192,96,0.5); width: 50px; height: 50px; }
+
+    /* ── NOISE OVERLAY ────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1000; opacity: 0.4;
+    }
+
+    /* ── SCANLINES ────────────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      pointer-events: none; z-index: 999;
+    }
+
+    /* ── NAVIGATION ───────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 60px;
+      background: linear-gradient(to bottom, rgba(10,10,18,0.95) 0%, transparent 100%);
+      backdrop-filter: blur(2px);
+    }
+
+    .nav-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem; font-weight: 900;
+      letter-spacing: 0.3em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--sakura); }
+
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-decoration: none; text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--sakura);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-kanji {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.9rem; color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── HERO ─────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Background floating kanji */
+    .bg-kanji {
+      position: absolute; inset: 0; pointer-events: none;
+      font-family: 'Noto Serif JP', serif;
+      overflow: hidden; z-index: 0;
+    }
+    .bg-kanji span {
+      position: absolute;
+      color: rgba(232,99,140,0.04);
+      font-size: clamp(4rem, 12vw, 18rem);
+      font-weight: 700; line-height: 1;
+      animation: floatUp 20s ease-in-out infinite;
+    }
+    .bg-kanji span:nth-child(1) { top: 5%;  left: 3%;  font-size: 22rem; animation-delay: 0s;   color: rgba(232,99,140,0.03); }
+    .bg-kanji span:nth-child(2) { top: 50%; right: 2%; font-size: 18rem; animation-delay: -7s;  color: rgba(92,232,232,0.025); }
+    .bg-kanji span:nth-child(3) { bottom: 5%; left: 40%; font-size: 14rem; animation-delay: -14s; color: rgba(240,192,96,0.025); }
+    @keyframes floatUp {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50%      { transform: translateY(-30px) rotate(2deg); }
+    }
+
+    /* Diagonal divider line */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent 0%, var(--sakura-dim) 30%, var(--sakura) 50%, var(--sakura-dim) 70%, transparent 100%);
+      transform: rotate(8deg) scaleX(1);
+      transform-origin: center;
+      opacity: 0.4;
+      z-index: 1;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 120px 60px 80px 80px;
+      position: relative; z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.35em;
+      color: var(--sakura); text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: block; width: 40px; height: 1px;
+      background: var(--sakura); box-shadow: var(--glow-pink);
+    }
+
+    .hero-name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(3rem, 6vw, 6rem);
+      font-weight: 900; line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .hero-name .accent { color: var(--sakura); text-shadow: var(--glow-pink); }
+
+    .hero-name-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(1rem, 2.5vw, 2rem);
+      font-weight: 200; color: var(--text-dim);
+      letter-spacing: 0.4em;
+      margin-bottom: 32px;
+    }
+
+    .hero-tagline {
+      font-size: 1rem; font-weight: 400;
+      color: var(--text-muted); line-height: 1.8;
+      max-width: 380px; margin-bottom: 48px;
+    }
+    .hero-tagline strong { color: var(--cyan); font-weight: 400; }
+
+    .hero-cta-group { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 32px;
+      background: var(--sakura);
+      color: var(--ink);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      text-decoration: none; font-weight: 700;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      background: var(--gold);
+      box-shadow: var(--glow-gold);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 31px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      text-decoration: none;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      transition: all 0.3s;
+    }
+    .btn-outline:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: var(--glow-cyan);
+      transform: translateY(-2px);
+    }
+
+    /* Hero right — avatar area */
+    .hero-right {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      padding: 120px 80px 80px 60px;
+      position: relative; z-index: 2;
+    }
+
+    .avatar-frame {
+      position: relative; width: 280px; height: 380px;
+    }
+    .avatar-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(232,99,140,0.15) 0%, rgba(92,232,232,0.08) 100%);
+      border: 1px solid var(--sakura-dim);
+      clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+    }
+    .avatar-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f0f1e 100%);
+      position: relative; overflow: hidden;
+    }
+    .avatar-placeholder {
+      width: 100%; height: 380px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: linear-gradient(160deg, #1a1a2e 0%, #16213e 50%, #0f0f1e 100%);
+      clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+      border: 1px solid var(--sakura-dim);
+      position: relative; overflow: hidden;
+    }
+    .avatar-placeholder::before {
+      content: '侍';
+      font-family: 'Noto Serif JP', serif;
+      font-size: 8rem; color: rgba(232,99,140,0.1);
+      position: absolute; bottom: -10px; right: -10px;
+    }
+    .avatar-silhouette {
+      font-size: 5rem; margin-bottom: 12px; filter: grayscale(1);
+      color: var(--sakura); opacity: 0.6;
+    }
+    .avatar-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; color: var(--text-dim);
+      letter-spacing: 0.2em; text-transform: uppercase;
+    }
+
+    /* Decorative corner marks */
+    .avatar-frame::before, .avatar-frame::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--cyan);
+      border-style: solid;
+      z-index: 3;
+      box-shadow: var(--glow-cyan);
+    }
+    .avatar-frame::before { top: -8px; right: -8px; border-width: 2px 2px 0 0; }
+    .avatar-frame::after  { bottom: -8px; left: -8px; border-width: 0 0 2px 2px; }
+
+    /* Floating stats */
+    .stat-bubble {
+      position: absolute;
+      background: rgba(13,13,25,0.9);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      backdrop-filter: blur(10px);
+    }
+    .stat-bubble.left  { left: -80px; top: 30%; }
+    .stat-bubble.right { right: -80px; bottom: 30%; }
+    .stat-bubble .num {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem; font-weight: 900;
+      color: var(--gold); display: block; line-height: 1;
+    }
+    .stat-bubble .lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.15em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute; bottom: 40px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      z-index: 2;
+    }
+    .scroll-indicator span {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.3em;
+      color: var(--text-dim); text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--sakura), transparent);
+      animation: scrollPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 1; transform: scaleY(1); }
+      50%      { opacity: 0.3; transform: scaleY(0.6); }
+    }
+
+    /* ── SECTION SHARED ───────────────────────────────────────── */
+    section { padding: 120px 80px; position: relative; }
+
+    .section-label {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 60px;
+    }
+    .section-label .num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; color: var(--sakura);
+      letter-spacing: 0.2em;
+    }
+    .section-label .line { flex: 0 0 60px; height: 1px; background: var(--border); }
+    .section-label .title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700; color: var(--text);
+      letter-spacing: 0.05em;
+    }
+    .section-label .title-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.85rem; font-weight: 200;
+      color: var(--text-dim); letter-spacing: 0.3em;
+      margin-left: 16px;
+    }
+
+    /* ── ABOUT ────────────────────────────────────────────────── */
+    #about { background: var(--paper); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start;
+    }
+    .about-text p {
+      color: var(--text-muted); line-height: 1.9;
+      margin-bottom: 24px; font-size: 1rem;
+    }
+    .about-text p strong { color: var(--text); font-weight: 400; }
+
+    .about-quote {
+      border-left: 2px solid var(--sakura);
+      padding-left: 24px;
+      margin: 32px 0;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1.05rem; color: var(--text-muted);
+      line-height: 1.8;
+      box-shadow: -4px 0 20px rgba(232,99,140,0.1);
+    }
+
+    .skills-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .skill-tag {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.15em; color: var(--text-muted);
+      text-transform: uppercase;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s;
+    }
+    .skill-tag:hover {
+      border-color: var(--cyan-dim);
+      color: var(--cyan);
+      background: rgba(92,232,232,0.05);
+    }
+    .skill-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sakura); flex-shrink: 0; }
+    .skill-tag:hover .dot { background: var(--cyan); box-shadow: var(--glow-cyan); }
+
+    /* ── WORKS ────────────────────────────────────────────────── */
+    #works { background: var(--ink); }
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .work-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      cursor: pointer; position: relative;
+    }
+    .work-card:hover {
+      border-color: var(--sakura-dim);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(232,99,140,0.15);
+    }
+
+    .work-card:nth-child(2) { margin-top: 40px; }
+    .work-card:nth-child(3) { margin-top: 20px; }
+    .work-card:nth-child(4) { margin-top: -20px; }
+    .work-card:nth-child(6) { margin-top: -30px; }
+
+    .work-thumb {
+      height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      position: relative; overflow: hidden;
+    }
+    .work-thumb::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(13,13,25,0.95) 100%);
+    }
+
+    .work-thumb.t1 { background: linear-gradient(135deg, #1a0a1e, #3d1040); }
+    .work-thumb.t2 { background: linear-gradient(135deg, #0a1a1e, #103d3d); }
+    .work-thumb.t3 { background: linear-gradient(135deg, #1a1a0a, #3d3d10); }
+    .work-thumb.t4 { background: linear-gradient(135deg, #0a0a1a, #10103d); }
+    .work-thumb.t5 { background: linear-gradient(135deg, #1a0a0a, #3d1010); }
+    .work-thumb.t6 { background: linear-gradient(135deg, #0a1a0a, #10401a); }
+
+    .work-thumb-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      z-index: 1; padding: 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .work-body { padding: 20px 22px 24px; }
+    .work-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .work-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.1em; color: var(--sakura);
+      text-transform: uppercase;
+    }
+    .work-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem; font-weight: 700; color: var(--text);
+      margin-bottom: 6px; line-height: 1.3;
+    }
+    .work-desc {
+      font-size: 0.82rem; color: var(--text-muted); line-height: 1.7;
+    }
+    .work-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.15em; color: var(--cyan);
+      text-decoration: none; text-transform: uppercase;
+      transition: gap 0.2s;
+    }
+    .work-link:hover { gap: 12px; }
+    .work-link::after { content: '→'; }
+
+    /* featured card */
+    .work-card.featured {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .work-card.featured .work-thumb {
+      height: 100%; min-height: 260px;
+    }
+
+    /* ── EXPERIENCE ───────────────────────────────────────────── */
+    #experience { background: var(--paper); }
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 8px; bottom: 8px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--sakura) 0%, var(--cyan) 50%, var(--gold) 100%);
+      opacity: 0.4;
+    }
+
+    .timeline-item {
+      position: relative; margin-bottom: 56px;
+    }
+    .timeline-item:last-child { margin-bottom: 0; }
+    .timeline-dot {
+      position: absolute; left: -44px; top: 8px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--sakura);
+      box-shadow: var(--glow-pink);
+      border: 2px solid var(--ink);
+    }
+
+    .timeline-date {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      color: var(--sakura); text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .timeline-role {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem; font-weight: 700; color: var(--text);
+      margin-bottom: 4px;
+    }
+    .timeline-company {
+      font-size: 0.85rem; color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .timeline-desc {
+      font-size: 0.9rem; color: var(--text-muted); line-height: 1.8;
+      max-width: 520px;
+    }
+
+    /* ── CONTACT ──────────────────────────────────────────────── */
+    #contact {
+      background: var(--ink);
+      text-align: center;
+      padding: 120px 80px 80px;
+    }
+    .contact-inner { max-width: 640px; margin: 0 auto; }
+    .contact-headline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 900; color: var(--text);
+      line-height: 1; margin-bottom: 12px;
+    }
+    .contact-headline span { color: var(--sakura); text-shadow: var(--glow-pink); }
+    .contact-sub {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 1rem; color: var(--text-dim);
+      letter-spacing: 0.3em; margin-bottom: 32px;
+    }
+    .contact-body {
+      font-size: 0.95rem; color: var(--text-muted);
+      line-height: 1.9; margin-bottom: 48px;
+    }
+    .contact-email {
+      display: inline-block;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem; letter-spacing: 0.1em;
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px solid var(--cyan-dim);
+      padding-bottom: 4px;
+      transition: all 0.3s;
+    }
+    .contact-email:hover {
+      color: var(--text);
+      border-color: var(--text);
+      text-shadow: var(--glow-cyan);
+    }
+
+    .socials {
+      display: flex; justify-content: center; gap: 20px;
+      margin-top: 48px;
+    }
+    .social-link {
+      width: 48px; height: 48px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      color: var(--text-muted);
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      transition: all 0.3s;
+    }
+    .social-link:hover {
+      border-color: var(--sakura);
+      color: var(--sakura);
+      background: rgba(232,99,140,0.08);
+      box-shadow: var(--glow-pink);
+    }
+
+    /* ── FOOTER ───────────────────────────────────────────────── */
+    footer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 32px 80px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer .copy {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.15em; color: var(--text-dim);
+    }
+    footer .made {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.75rem; color: var(--text-dim);
+      letter-spacing: 0.2em;
+    }
+
+    /* ── SAKURA PETALS ────────────────────────────────────────── */
+    .petals { position: fixed; inset: 0; pointer-events: none; z-index: 500; overflow: hidden; }
+    .petal {
+      position: absolute; top: -40px;
+      width: 10px; height: 10px;
+      background: radial-gradient(ellipse at center, rgba(232,99,140,0.8), transparent 70%);
+      border-radius: 60% 40% 60% 40% / 40% 60% 40% 60%;
+      animation: petalFall linear infinite;
+      opacity: 0;
+    }
+    @keyframes petalFall {
+      0%   { transform: translateX(0) translateY(-40px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateX(var(--drift)) translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── ENTRANCE ANIMATIONS ──────────────────────────────────── */
+    .fade-in {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 20px 30px; }
+      .nav-links { gap: 24px; }
+      .nav-kanji { display: none; }
+      #hero { grid-template-columns: 1fr; }
+      #hero::after { display: none; }
+      .hero-left { padding: 100px 30px 40px; }
+      .hero-right { padding: 40px 30px 80px; }
+      .stat-bubble { display: none; }
+      section { padding: 80px 30px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .works-grid { grid-template-columns: 1fr; }
+      .work-card { margin-top: 0 !important; }
+      .work-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 12px; padding: 24px 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Sakura petals container -->
+  <div class="petals" id="petals"></div>
+
+  <!-- ── NAV ──────────────────────────────────────────────── -->
+  <nav>
+    <a href="#hero" class="nav-logo"><span>S J V</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#works">Works</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-kanji">SJV</div>
+  </nav>
+
+  <!-- ── HERO ─────────────────────────────────────────────── -->
+  <section id="hero">
+    <div class="bg-kanji" aria-hidden="true">
+      <span>エス・</span>
+      <span>ジェイ・</span>
+      <span>ブイ</span>
+    </div>
+
+    <div class="hero-left">
+      <div class="hero-eyebrow fade-in">Creative Developer & Designer</div>
+<h1 class="hero-name fade-in" style="transition-delay:0.1s">
+        SUBHASH<span class="accent">JAYA VARMA</span>
+      </h1>
+      <div class="hero-name-jp fade-in" style="transition-delay:0.2s">田中 宏</div>
+      <p class="hero-tagline fade-in" style="transition-delay:0.3s">
+        A MAN OF <strong>CREATIVE ENTHUSUASM</strong> Belief's word to the wise is sufficient at the intersection of art, code, and storytelling. Inspired by the worlds between frames.
+      </p>
+      <div class="hero-cta-group fade-in" style="transition-delay:0.4s">
+        <a href="#works" class="btn-primary">View Works</a>
+        <a href="#contact" class="btn-outline">Get In Touch</a>
+      </div>
+    </div>
+
+    <div class="hero-right fade-in" style="transition-delay:0.2s">
+      <div class="avatar-frame">
+        <div class="avatar-placeholder">
+          <div class="avatar-silhouette">🎌</div>
+          <div class="avatar-label">Your Photo Here</div>
+        </div>
+        <div class="stat-bubble left">
+          <span class="num">5+</span>
+          <span class="lbl">Years Exp</span>
+        </div>
+        <div class="stat-bubble right">
+          <span class="num">48</span>
+          <span class="lbl">Projects</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ── ABOUT ─────────────────────────────────────────────── -->
+  <section id="about">
+    <div class="section-label fade-in">
+      <span class="num">01 /</span>
+      <span class="line"></span>
+      <span class="title">About<span class="title-jp">s j v</span></span>
+    </div>
+    <div class="about-grid">
+      <div class="about-text fade-in">
+        <p>
+          I'm a <strong>full-stack creative developer</strong> based in Tokyo, building experiences that blur the line between interface and art. I believe every pixel carries intention, every interaction tells a story.
+        </p>
+        <blockquote class="about-quote">
+          "The journey of a thousand miles begins with a single pixel." <br>
+          <small>— personal motto</small>
+        </blockquote>
+        <p>
+          My work spans <strong>web applications</strong>, <strong>interactive installations</strong>, and <strong>motion design</strong>. When I'm not coding, I'm sketching character concepts or rewatching classic Miyazaki films for the hundredth time.
+        </p>
+      </div>
+      <div class="fade-in" style="transition-delay:0.1s">
+        <div class="skills-grid">
+          <div class="skill-tag"><span class="dot"></span>React / Next.js</div>
+          <div class="skill-tag"><span class="dot"></span>TypeScript</div>
+          <div class="skill-tag"><span class="dot"></span>WebGL / Three.js</div>
+          <div class="skill-tag"><span class="dot"></span>Node.js</div>
+          <div class="skill-tag"><span class="dot"></span>UI / UX Design</div>
+          <div class="skill-tag"><span class="dot"></span>Figma</div>
+          <div class="skill-tag"><span class="dot"></span>GSAP / Motion</div>
+          <div class="skill-tag"><span class="dot"></span>Blender 3D</div>
+          <div class="skill-tag"><span class="dot"></span>PostgreSQL</div>
+          <div class="skill-tag"><span class="dot"></span>Docker</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WORKS ─────────────────────────────────────────────── -->
+  <section id="works">
+    <div class="section-label fade-in">
+      <span class="num">02 /</span>
+      <span class="line"></span>
+      <span class="title">Works<span class="title-jp">作品集</span></span>
+    </div>
+    <div class="works-grid">
+
+      <!-- Featured -->
+      <div class="work-card featured fade-in">
+        <div class="work-thumb t1">
+          <span style="font-size:5rem;z-index:1">🌸</span>
+          <div class="work-thumb-label">Featured Project · 2024</div>
+        </div>
+        <div class="work-body">
+          <div class="work-tags">
+            <span class="work-tag">React</span>
+            <span class="work-tag">·</span>
+            <span class="work-tag">WebGL</span>
+          </div>
+          <div class="work-title">Sakura Interactive — Generative Art Platform</div>
+          <p class="work-desc">An immersive browser-based generative art experience using WebGL shaders and real-time particle systems. Over 12,000 unique artworks generated by community.</p>
+          <a href="#" class="work-link">View Project</a>
+        </div>
+      </div>
+
+      <div class="work-card fade-in" style="transition-delay:0.05s">
+        <div class="work-thumb t2"><span style="z-index:1">🌊</span>
+          <div class="work-thumb-label">2024</div>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span class="work-tag">Three.js</span><span class="work-tag">·</span><span class="work-tag">GSAP</span></div>
+          <div class="work-title">Umi — Ocean Data Viz</div>
+          <p class="work-desc">3D data visualization of global ocean temperature anomalies. Interactive globe with time-scrubbing.</p>
+          <a href="#" class="work-link">View Project</a>
+        </div>
+      </div>
+
+      <div class="work-card fade-in" style="transition-delay:0.1s">
+        <div class="work-thumb t3"><span style="z-index:1">⛩️</span>
+          <div class="work-thumb-label">2023</div>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span class="work-tag">Next.js</span><span class="work-tag">·</span><span class="work-tag">Prisma</span></div>
+          <div class="work-title">Torii — Design System</div>
+          <p class="work-desc">A comprehensive design system and component library for Japanese-aesthetic web products. 80+ components.</p>
+          <a href="#" class="work-link">View Project</a>
+        </div>
+      </div>
+
+      <div class="work-card fade-in" style="transition-delay:0.15s">
+        <div class="work-thumb t4"><span style="z-index:1">🗡️</span>
+          <div class="work-thumb-label">2023</div>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span class="work-tag">Unity</span><span class="work-tag">·</span><span class="work-tag">WebXR</span></div>
+          <div class="work-title">Kage — Shadow Game</div>
+          <p class="work-desc">A WebXR stealth-action prototype exploring shadow mechanics and spatial audio. 48hr game jam winner.</p>
+          <a href="#" class="work-link">View Project</a>
+        </div>
+      </div>
+
+      <div class="work-card fade-in" style="transition-delay:0.2s">
+        <div class="work-thumb t5"><span style="z-index:1">🏮</span>
+          <div class="work-thumb-label">2022</div>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span class="work-tag">React Native</span><span class="work-tag">·</span><span class="work-tag">AI</span></div>
+          <div class="work-title">Andon — Focus App</div>
+          <p class="work-desc">Mindfulness and focus app blending traditional Japanese time concepts with modern productivity science.</p>
+          <a href="#" class="work-link">View Project</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── EXPERIENCE ─────────────────────────────────────────── -->
+  <section id="experience">
+    <div class="section-label fade-in">
+      <span class="num">03 /</span>
+      <span class="line"></span>
+      <span class="title">Experience<span class="title-jp">経歴</span></span>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item fade-in">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">2022 — Present</div>
+        <div class="timeline-role">Senior Creative Developer</div>
+        <div class="timeline-company">Studio Nebula · Tokyo, Japan</div>
+        <p class="timeline-desc">Lead developer for award-winning interactive campaigns for global brands. Specializing in WebGL experiences, custom CMS builds, and creative direction.</p>
+      </div>
+      <div class="timeline-item fade-in" style="transition-delay:0.1s">
+        <div class="timeline-dot" style="background:var(--cyan);box-shadow:var(--glow-cyan)"></div>
+        <div class="timeline-date">2020 — 2022</div>
+        <div class="timeline-role">Frontend Engineer</div>
+        <div class="timeline-company">Pixel Arc Inc · Osaka, Japan</div>
+        <p class="timeline-desc">Built performant React applications and design systems. Championed accessibility and animation standards across 15+ product teams.</p>
+      </div>
+      <div class="timeline-item fade-in" style="transition-delay:0.2s">
+        <div class="timeline-dot" style="background:var(--gold);box-shadow:var(--glow-gold)"></div>
+        <div class="timeline-date">2018 — 2020</div>
+        <div class="timeline-role">UI/UX Designer & Developer</div>
+        <div class="timeline-company">Kanade Digital · Kyoto, Japan</div>
+        <p class="timeline-desc">Designed and developed digital experiences for cultural institutions and arts organizations across Japan and Southeast Asia.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ────────────────────────────────────────────── -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="fade-in">
+        <h2 class="contact-headline">Let's Build<br>Something <span>Beautiful</span></h2>
+        <div class="contact-sub">一緒に作りましょう</div>
+      </div>
+      <p class="contact-body fade-in" style="transition-delay:0.1s">
+        Open to freelance projects, collaborations, and full-time opportunities. I love working with people who care deeply about craft and detail.
+      </p>
+      <a href="mailto:hiroshi@example.com" class="contact-email fade-in" style="transition-delay:0.2s">
+        hiroshi@example.com
+      </a>
+      <div class="socials fade-in" style="transition-delay:0.3s">
+        <a href="https://github.com/MrsubhashVarma" class="social-link" aria-label="GitHub">GH</a>
+        <a href="#" class="social-link" aria-label="Twitter">TW</a>
+        <a href="#" class="social-link" aria-label="LinkedIn">LI</a>
+        <a href="#" class="social-link" aria-label="Dribbble">DR</a>
+        <a href="#" class="social-link" aria-label="CodePen">CP</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer>
+    <div class="copy">© 2026 SUBHASH VARMA · ALL RIGHTS RESERVED</div>
+    <div class="made">東京 · INDIA — Built with consistency</div>
+  </footer>
+
+  <!-- ── SCRIPTS ────────────────────────────────────────────── -->
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Sakura petals
+    const petalsContainer = document.getElementById('petals');
+    function createPetal() {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const startX = Math.random() * window.innerWidth;
+      const drift = (Math.random() - 0.5) * 300 + 'px';
+      const dur = 8 + Math.random() * 12;
+      const delay = Math.random() * 20;
+      const size = 4 + Math.random() * 8;
+      p.style.cssText = `left:${startX}px;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;--drift:${drift}`;
+      petalsContainer.appendChild(p);
+      setTimeout(() => p.remove(), (dur + delay) * 1000);
+    }
+    for (let i = 0; i < 20; i++) createPetal();
+    setInterval(createPetal, 2000);
+
+    // Scroll-triggered fade-in
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Trigger hero elements immediately
+    setTimeout(() => {
+      document.querySelectorAll('#hero .fade-in').forEach(el => el.classList.add('visible'));
+    }, 100);
+  </script>
+</body>
+</html>

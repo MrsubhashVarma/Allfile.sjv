@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perplexity Explorer</title>
+    <style>
+        /* --- FONT INTEGRATION (Aachen Bold) --- */
+        /* IMPORTANT: For this to work, you must have a font file named aachen_bold.woff2 
+           (or aachen_bold.ttf) in the same directory as this index.html file. */
+        @font-face {
+            font-family: 'Aachen Bold';
+            /* Adjust the src to point to your actual Aachen Bold font file */
+            src: url('aachen_bold.woff2') format('woff2'),
+                 url('aachen_bold.ttf') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        /* Stronger bold condensed fallback if Aachen is missing */
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            /* Jet black space environment */
+            background-color: #000000;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #ffffff;
+        }
+
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* UI Overlay */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end; /* Align all UI to the bottom */
+            pointer-events: none;
+        }
+
+        .header {
+            padding: 40px 50px;
+            pointer-events: auto;
+            text-align: center; /* Center-align the main title */
+            width: 100%;
+            box-sizing: border-box;
+            position: absolute;
+            top: 10%; /* Place heading near the top */
+        }
+
+        h1 {
+            margin: 0;
+            /* --- ACKEN BOLD FONT --- */
+            font-family: 'Aachen Bold', 'Oswald', sans-serif;
+            font-weight: bold;
+            font-size: 5rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            
+            /* --- CINEMATIC COLOR BLEND (Gradient Text) --- */
+            background: linear-gradient(
+                135deg,
+                #b08d57 0%,   /* Dark Bronze */
+                #fcdb94 15%,  /* Shimmering Bronze */
+                #ffffff 40%,  /* Shining Center */
+                #4488ff 70%,  /* Electric Blue */
+                #00cc99 100%  /* Teal/Green Shimmer */
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            
+            /* Subtly pulse the color gradient */
+            animation: textShimmer 8s ease infinite;
+            background-size: 200% auto;
+        }
+
+        @keyframes textShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Controls Section at the Bottom */
+        .controls {
+            padding: 40px 50px;
+            pointer-events: auto;
+            max-width: 500px;
+            margin: 0 auto; /* Center the control block */
+            background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.6) 50%, transparent);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .slider-container {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: #fcdb94; /* Bronze label */
+            font-weight: bold;
+        }
+
+        #score-display {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        input[type=range] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            /* Gradient thumb (Bronze to Blue) */
+            background: linear-gradient(to right, #fcdb94, #4488ff);
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <div class="header">
+            <h1>Perplexahedron</h1>
+        </div>
+
+        <div class="controls">
+            <div class="slider-container">
+                <label>
+                    <span>Structural Perplexity</span>
+                    <span id="score-display">10</span>
+                </label>
+                <input type="range" id="perplexity-slider" min="1" max="50" value="10">
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- SCENE & CAMERA SETUP ---
+        const scene = new THREE.Scene();
+        // Add deep space fog to blend the horizon line
+        scene.fog = new THREE.FogExp2(0x000000, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 5, 30); // Raised slightly to see the floor reflection
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true; // Enable shadows for cinematic depth
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // --- BACKGROUND OBJECTS ---
+
+        // 1. Distant Planet (Gas Giant)
+        const planetGroup = new THREE.Group();
+        planetGroup.position.set(-100, 30, -300); // Far away in the background
+        scene.add(planetGroup);
+
+        const planetGeometry = new THREE.SphereGeometry(60, 64, 64);
+        const planetMaterial = new THREE.MeshPhongMaterial({
+            color: 0x111111,
+            shininess: 100,
+            emissive: 0x110000, // Subtle inner glow
+            // Create a gas giant texture using built-in noise (striped colors)
+            specular: 0x4488ff // Blue specular highlights
+        });
+        const planetMesh = new THREE.Mesh(planetGeometry, planetMaterial);
+        planetGroup.add(planetMesh);
+
+        // Subtly rotate the planet
+        scene.add(new THREE.HemisphereLight(0x111111, 0x000000, 0.5)); // Base ambient fill
+
+        // 2. The Black Surface (Highly Reflective Hall Floor)
+        const floorGeometry = new THREE.PlaneGeometry(2000, 2000);
+        const floorMaterial = new THREE.MeshStandardMaterial({
+            color: 0x000000, // Perfectly black
+            metalness: 1.0, // Maximum metalness for reflections
+            roughness: 0.1, // Near-mirror finish to catch colored light "reflections"
+        });
+        const floorMesh = new THREE.Mesh(floorGeometry, floorMaterial);
+        floorMesh.rotation.x = -Math.PI / 2; // Lie flat
+        floorMesh.position.y = -15; // Set below the main object
+        floorMesh.receiveShadow = true; // Catch shadows
+        scene.add(floorMesh);
+
+        // --- LIGHTING (CINEMATIC BRONZE, BLUE, GREEN BLEND) ---
+        // The main purpose here is to create 'colored shines' that hit the Perplexahedron and the Floor.
+
+        // Main Planet Light (Simulating light *from* the background planet)
+        const planetLight = new THREE.DirectionalLight(0x4488ff, 0.3); // Soft Blue
+        planetLight.position.set(-100, 50, -250);
+        scene.add(planetLight);
+
+        // Foreground Cinematic Accent Lights (Create the "shining" blend on the object)
+
+        // Light 1: Cinematic Bronze Rim (hits from the back-right)
+        const bronzeLight = new THREE.PointLight(0xfcdb94, 2.5, 100);
+        bronzeLight.position.set(20, 10, -20);
+        scene.add(bronzeLight);
+
+        // Light 2: Electric Blue Key (hits from the front-left)
+        const blueLight = new THREE.PointLight(0x4488ff, 2.0, 100);
+        blueLight.position.set(-20, 5, 20);
+        scene.add(blueLight);
+
+        // Light 3: Subtle Green Specular (hits from below-front)
+        const greenLight = new THREE.PointLight(0x00cc99, 1.0, 70);
+        greenLight.position.set(0, -10, 15);
+        scene.add(greenLight);
+
+        // --- THE PERPLEXAHEDRON MAIN OBJECT ---
+        let perplexahedronMesh, wireframeMesh;
+        const baseGroup = new THREE.Group();
+        scene.add(baseGroup);
+
+        function generatePerplexahedron(score) {
+            // Remove old meshes if they exist
+            if (perplexahedronMesh) baseGroup.remove(perplexahedronMesh);
+            if (wireframeMesh) baseGroup.remove(wireframeMesh);
+
+            // Determine detail level based on score (Higher score = complex fractals)
+            let detail = Math.min(5, Math.floor(score / 8));
+            const geometry = new THREE.IcosahedronGeometry(7, detail);
+
+            // Displace vertices to create the "perplexed" asymmetric look
+            const positionAttribute = geometry.getAttribute('position');
+            const vertex = new THREE.Vector3();
+
+            for (let i = 0; i < positionAttribute.count; i++) {
+                vertex.fromBufferAttribute(positionAttribute, i);
+                vertex.normalize(); // Direction from center
+
+                // Pseudo-random noise displacement
+                const noise = Math.sin(vertex.x * 4 + score * 0.1) * Math.cos(vertex.y * 4 - score * 0.1) * Math.sin(vertex.z * 4);
+                
+                // Displacement multiplier increases with score
+                const displacementMultiplier = (score / 50) * 4; 
+                const radius = 7 + (noise * displacementMultiplier);
+
+                vertex.multiplyScalar(radius);
+                positionAttribute.setXYZ(i, vertex.x, vertex.y, vertex.z);
+            }
+
+            geometry.computeVertexNormals();
+
+            // --- MATERIAL 1: Solid "Hall" Surface (Dark Bronze Mirror) ---
+            const solidMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x080400, // Very dark bronze base
+                roughness: 0.0, // Mirror finish to catch the colored lights perfectly
+                metalness: 1.0,
+                clearcoat: 1.0, // Extra layer of shine
+                clearcoatRoughness: 0.0,
+                emissive: 0x110800, // Subtle deep bronze inner glow
+                flatShading: true // Maintain facet structure
+            });
+
+            // --- MATERIAL 2: Edges (Make them appear MORE, glowing bronze) ---
+            const edges = new THREE.EdgesGeometry(geometry);
+            const wireMaterial = new THREE.LineBasicMaterial({
+                color: 0xfcdb94, // Brighter bronze for high visibility
+                transparent: true,
+                opacity: 0.8, // Make edges stand out strongly
+                linewidth: 2, // (Note: linewidth won't work in all browsers, brightness is key)
+                blending: THREE.AdditiveBlending // Makes the edges "glow" over the surface
+            });
+
+            perplexahedronMesh = new THREE.Mesh(geometry, solidMaterial);
+            perplexahedronMesh.castShadow = true; // Object casts shadows on floor
+            
+            wireframeMesh = new THREE.LineSegments(edges, wireMaterial);
+
+            baseGroup.add(perplexahedronMesh);
+            baseGroup.add(wireframeMesh);
+        }
+
+        // --- INITIALIZATION ---
+        const slider = document.getElementById('perplexity-slider');
+        const scoreDisplay = document.getElementById('score-display');
+        generatePerplexahedron(parseInt(slider.value));
+
+        // --- INTERACTION & CONTROLS ---
+        slider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            scoreDisplay.innerText = val;
+            generatePerplexahedron(parseInt(val));
+        });
+
+        // Mouse tracking for subtle rotation interaction
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX);
+            mouseY = (event.clientY - windowHalfY);
+        });
+
+        // --- ANIMATION LOOP ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            targetX = mouseX * 0.0005; // Less mouse sensitivity
+            targetY = mouseY * 0.0003;
+
+            // Base rotation (slow, majestic)
+            baseGroup.rotation.y += 0.001;
+            baseGroup.rotation.x += 0.0005;
+
+            // Smooth interactive rotation based on mouse position
+            baseGroup.rotation.y += 0.02 * (targetX - baseGroup.rotation.y);
+            baseGroup.rotation.x += 0.02 * (targetY - baseGroup.rotation.x);
+
+            // Majestic floating effect
+            baseGroup.position.y = Math.sin(time * 0.5) * 1.0;
+
+            // Subtle planet rotation
+            planetGroup.rotation.y += 0.0002;
+
+            // Dynamic edge pulse (make edges shimmer with time)
+            if (wireframeMesh) {
+                wireframeMesh.material.opacity = 0.6 + Math.sin(time * 2.0) * 0.2;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Handle Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

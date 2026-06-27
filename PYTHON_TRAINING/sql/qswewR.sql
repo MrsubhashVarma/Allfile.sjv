@@ -1,0 +1,129 @@
+USE SUPERMARKET;
+
+-- CREATE TABLE CUSTOMER (
+-- CUS_ID INT PRIMARY KEY,
+-- CUS_NAME VARCHAR(20),
+-- CUS_EMAIL VARCHAR(20));
+-- DESC CUSTOMER;
+
+ -- CREATE TABLE PRODUCT(
+ -- P_ID INT PRIMARY KEY,
+ -- P_NAME VARCHAR(20),
+ -- PRICE INT
+ -- );
+ 
+ -- DESC PRODUCT;
+ 
+ -- CREATE TABLE ORDERS (
+ -- O_ID INT,
+  -- O_DATE VARCHAR(20),
+ --  CUS_ID INT
+-- );
+ -- ALTER TABLE ORDERS
+ -- RENAME COLUMN C_ID TO CUS_ID;
+ 
+ -- ALTER TABLE ORDERS 
+ -- ADD FOREIGN KEY (CUS_ID)
+ -- REFERENCES CUSTOMER(CUS_ID);
+
+-- ALTER TABLE CUSTOMER
+-- ADD COLUMN CITY VARCHAR(30);
+
+-- USE SUPERMARKET;
+
+-- INSERT INTO CUSTOMER VALUES
+-- (1, 'Subhash', 'subhash@gmail.com', 'Hyderabad'),
+-- (2, 'Rahul', 'rahul@gmail.com', 'Bangalore'),
+-- (3, 'Anjali', 'anjali@gmail.com', 'Chennai');
+
+-- INSERT INTO PRODUCT VALUES
+-- (101, 'Rice', 1200),
+-- (102, 'Milk', 50),
+-- (103, 'Sugar', 45);
+
+-- INSERT INTO ORDERS VALUES
+-- (1001, '2026-06-10', 1),
+-- (1002, '2026-06-11', 2),
+-- (1003, '2026-06-12', 1),
+-- (1004, '2026-06-13', 3);
+
+-- SELECT 
+--     CUSTOMER.CUS_ID,
+--     CUSTOMER.CUS_NAME,
+--     CUSTOMER.CUS_EMAIL,
+--     CUSTOMER.CITY,
+--     ORDERS.O_ID,
+--     ORDERS.O_DATE
+-- FROM CUSTOMER
+-- INNER JOIN ORDERS
+-- ON CUSTOMER.CUS_ID = ORDERS.CUS_ID;
+
+
+-- SELECT P_NAME, PRICE
+-- FROM PRODUCT
+-- WHERE PRICE > (
+--     SELECT AVG(PRICE)
+--     FROM PRODUCT
+-- );
+ 
+-- CREATE VIEW HIGH_PRICE_PRODUCTS AS
+-- SELECT P_NAME, PRICE
+-- FROM PRODUCT
+-- WHERE PRICE > (
+--     SELECT AVG(PRICE)
+--     FROM PRODUCT
+-- );
+
+-- SELECT * FROM HIGH_PRICE_PRODUCTS;
+
+-- CREATE VIEW premium_customers AS 
+-- SELECT customer_id,customer_name,loyalty_points
+-- FROM customers
+-- WHERE loyalty_points>1000
+-- WITH CHECK OPTION;
+
+
+-- CREATE VIEW analyst_customer_view AS
+-- SELECT CUS_ID, CUS_NAME
+-- FROM CUSTOMER;
+
+-- SELECT *FROM analyst_customer_view;
+
+-- CREATE VIEW order_fulfillment_list AS
+-- SELECT O_ID,CUS_ID,O_DATE
+
+-- CREATE VIEW order_fulfillment_list AS
+-- SELECT
+--     O.O_ID AS O_ID,
+--     C.CUS_NAME,
+--     O.O_DATE AS O_DATE,
+--     SUM(P.PRICE * OD.QUANTITY) AS TOTAL_AMOUNT
+-- FROM ORDERS O
+-- JOIN CUSTOMER C
+--     ON O.CUS_ID = C.CUS_ID
+-- JOIN ORDER_DETAILS OD
+--     ON O.O_ID = OD.O_ID
+-- JOIN PRODUCT P
+--     ON OD.P_ID = P.P_ID
+-- GROUP BY O.O_ID, C.CUS_NAME, O.O_DATE;
+
+
+DELIMITER //
+
+CREATE PROCEDURE CustomerOrders()
+BEGIN
+    SELECT
+        C.CUS_ID,
+        C.CUS_NAME,
+        C.CUS_EMAIL,
+        C.CITY,
+        O.O_ID,
+        O.O_DATE
+    FROM CUSTOMER C
+    INNER JOIN ORDERS O
+    ON C.CUS_ID = O.CUS_ID;
+END //
+
+DELIMITER ;
+
+CREATE PROCEDURE placeholder 
